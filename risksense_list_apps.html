@@ -110,7 +110,7 @@
                         <td>
                             <a class="no-word-wrap"
                                href="javascript:;"
-                               onclick="context_menu(this, [{'contains': ['risksense app id'], 'value':'{{ result.param.app_id }}' }], 0, {{ container.id }}, null, false);">
+                               onclick="context_menu(this, [{'contains': ['risksense app id'], 'value':'{{ result.param.app_id|escapejs }}' }], 0, {{ container.id }}, null, false);">
                                 {{ result.param.app_id }}
                                 &nbsp;
                                 <span class="fa fa-caret-down" style="font-size: smaller;"></span>
@@ -195,7 +195,7 @@
                                     <td>
                                         <a class="no-word-wrap"
                                            href="javascript:;"
-                                           onclick="context_menu(this, [{'contains': ['risksense app id'], 'value':'{{ app.id }}' }], 0, {{ container.id }}, null, false);">
+                                           onclick="context_menu(this, [{'contains': ['risksense app id'], 'value':'{{ app.id|escapejs }}' }], 0, {{ container.id }}, null, false);">
                                             {{ app.id }}
                                             &nbsp;
                                             <span class="fa fa-caret-down" style="font-size: smaller;"></span>
@@ -211,7 +211,7 @@
                                         {% for tag in app.tags %}
                                             <a class="no-word-wrap"
                                                href="javascript:;"
-                                               onclick="context_menu(this, [{'contains': ['risksense tag name'], 'value':'{{ tag.name }}' }], 0, {{ container.id }}, null, false);">
+                                               onclick="context_menu(this, [{'contains': ['risksense tag name'], 'value':'{{ tag.name|escapejs }}' }], 0, {{ container.id }}, null, false);">
                                                 {{ tag.name }}
                                                 &nbsp;
                                                 <span class="fa fa-caret-down" style="font-size: smaller;"></span>
@@ -251,7 +251,7 @@
                                     <td>
                                         <a class="no-word-wrap"
                                            href="javascript:;"
-                                           onclick="context_menu(this, [{'contains': ['risksense app id'], 'value':'{{ error.id }}' }], 0, {{ container.id }}, null, false);">
+                                           onclick="context_menu(this, [{'contains': ['risksense app id'], 'value':'{{ error.id|escapejs }}' }], 0, {{ container.id }}, null, false);">
                                             {{ error.id }}
                                             &nbsp;
                                             <span class="fa fa-caret-down" style="font-size: smaller;"></span>

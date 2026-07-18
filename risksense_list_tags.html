@@ -141,7 +141,7 @@
                                     <td>
                                         <a class="no-word-wrap"
                                            href="javascript:;"
-                                           onclick="context_menu(this, [{'contains': ['risksense tag name'], 'value':'{{ tag.name }}' }], 0, {{ container.id }}, null, false);">
+                                           onclick="context_menu(this, [{'contains': ['risksense tag name'], 'value':'{{ tag.name|escapejs }}' }], 0, {{ container.id }}, null, false);">
                                             {{ tag.name }}
                                             &nbsp;
                                             <span class="fa fa-caret-down" style="font-size: smaller;"></span>
@@ -152,7 +152,7 @@
                                     <td>
                                         <a class="no-word-wrap"
                                            href="javascript:;"
-                                           onclick="context_menu(this, [{'contains': ['risksense tag color'], 'value':'{{ tag.color }}' }], 0, {{ container.id }}, null, false);">
+                                           onclick="context_menu(this, [{'contains': ['risksense tag color'], 'value':'{{ tag.color|escapejs }}' }], 0, {{ container.id }}, null, false);">
                                             {{ tag.color }}
                                             &nbsp;
                                             <span class="fa fa-caret-down" style="font-size: smaller;"></span>

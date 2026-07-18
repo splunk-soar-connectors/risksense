@@ -108,7 +108,7 @@
                 <td>
                     <a class="no-word-wrap"
                        href="javascript:;"
-                       onclick="context_menu(this, [{'contains': ['risksense host finding id'], 'value':'{{ result.param.host_finding_id }}' }], 0, {{ container.id }}, null, false);">
+                       onclick="context_menu(this, [{'contains': ['risksense host finding id'], 'value':'{{ result.param.host_finding_id|escapejs }}' }], 0, {{ container.id }}, null, false);">
                         {{ result.param.host_finding_id }}
                         &nbsp;
                         <span class="fa fa-caret-down" style="font-size: smaller;"></span>
@@ -216,7 +216,7 @@
                                     <td>
                                         <a class="no-word-wrap"
                                            href="javascript:;"
-                                           onclick="context_menu(this, [{'contains': ['risksense host finding id'], 'value':'{{ error.id }}' }], 0, {{ container.id }}, null, false);">
+                                           onclick="context_menu(this, [{'contains': ['risksense host finding id'], 'value':'{{ error.id|escapejs }}' }], 0, {{ container.id }}, null, false);">
                                             {{ error.id }}
                                             &nbsp;
                                             <span class="fa fa-caret-down" style="font-size: smaller;"></span>
