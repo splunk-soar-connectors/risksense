@@ -28,6 +28,7 @@ from risksense_consts import *  # noqa: F403, F405
 import sys
 import requests
 import json
+import re
 from bs4 import BeautifulSoup, UnicodeDammit
 
 
@@ -38,7 +39,6 @@ class RetVal(tuple):
 
 class RisksenseConnector(BaseConnector):
     def __init__(self):
-
         # Call the BaseConnectors init first
         super(RisksenseConnector, self).__init__()
 
@@ -66,6 +66,20 @@ class RisksenseConnector(BaseConnector):
             )
 
         return input_str
+
+    def _validate_path_segment(self, action_result, value, parameter_name):
+        if (
+            not value
+            or not re.match(r"^[A-Za-z0-9][A-Za-z0-9._-]*$", value)
+            or value in (".", "..")
+        ):
+            action_result.set_status(
+                phantom.APP_ERROR,
+                "Please provide a valid {} path segment".format(parameter_name),
+            )
+            return None
+
+        return value
 
     def _get_error_message(self, resp_json):
         """
@@ -1287,6 +1301,11 @@ class RisksenseConnector(BaseConnector):
 
         tag_name = self._handle_py_ver_compat_for_input_str(param["tag_name"])
         asset_type = self._handle_py_ver_compat_for_input_str(param["entity_type"])
+        asset_type = self._validate_path_segment(
+            action_result, asset_type, "entity type"
+        )
+        if asset_type is None:
+            return action_result.get_status()
         create_new_tag = param.get("create_new_tag", False)
 
         # Data creation which will be used to filter the assets
@@ -1607,6 +1626,11 @@ class RisksenseConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         asset_type = self._handle_py_ver_compat_for_input_str(param["asset_type"])
+        asset_type = self._validate_path_segment(
+            action_result, asset_type, "asset type"
+        )
+        if asset_type is None:
+            return action_result.get_status()
 
         # make rest call
         ret_val, response = self._make_rest_call(
