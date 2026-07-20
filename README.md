@@ -1,7 +1,7 @@
 # RiskSense
 
 Publisher: RiskSense <br>
-Connector Version: 1.0.0 <br>
+Connector Version: 1.0.1 <br>
 Product Vendor: RiskSense <br>
 Product Name: RiskSense Platform <br>
 Minimum Product Version: 4.8.24304
