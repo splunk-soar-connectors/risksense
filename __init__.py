@@ -1,7 +1,7 @@
 # --
 # File: __init_.py
 #
-# Copyright (c) RiskSense, 2020
+# Copyright (c) RiskSense, 2020-2026
 #
 # This unpublished material is proprietary to RiskSense.
 # All rights reserved. The methods and
