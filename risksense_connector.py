@@ -102,9 +102,7 @@ class RisksenseConnector(BaseConnector):
                     message_list.append(msg)
 
             if errors:
-                self.debug_print(
-                    "Creating message from the 'errors' key present in the response"
-                )
+                self.debug_print("Creating message from the 'errors' key present in the response")
                 error_msg_list = list()
 
                 if isinstance(errors, list):
@@ -132,15 +130,11 @@ class RisksenseConnector(BaseConnector):
                     error_msg = '"[{}]"'.format(", ".join(error_msg_list))
 
                 else:
-                    error_msg = '"[{}]"'.format(
-                        self._handle_py_ver_compat_for_input_str(errors)
-                    )
+                    error_msg = '"[{}]"'.format(self._handle_py_ver_compat_for_input_str(errors))
 
                 message_list.append("Errors: {}".format(error_msg))
         except Exception:
-            self.debug_print(
-                "Error occurred while creating the message from the response"
-            )
+            self.debug_print("Error occurred while creating the message from the response")
             return None
 
         message = ",    ".join(message_list)
@@ -223,9 +217,7 @@ class RisksenseConnector(BaseConnector):
 
         error_text = self._handle_py_ver_compat_for_input_str(error_text)
 
-        message = "Status Code: {0}. Data from server:\n{1}\n".format(
-            status_code, error_text
-        )
+        message = "Status Code: {0}. Data from server:\n{1}\n".format(status_code, error_text)
 
         message = message.replace("{", "{{").replace("}", "}}")
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
@@ -266,15 +258,11 @@ class RisksenseConnector(BaseConnector):
                 if r.text
                 else "Response error text not found"
             )
-            message = (
-                "Error from server. Status Code: {0} Data from server: {1}".format(
-                    r.status_code, resp_text
-                )
+            message = "Error from server. Status Code: {0} Data from server: {1}".format(
+                r.status_code, resp_text
             )
         else:
-            message = "{}. {}".format(
-                "Response status code: {}".format(r.status_code), message
-            )
+            message = "{}. {}".format("Response status code: {}".format(r.status_code), message)
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -309,20 +297,20 @@ class RisksenseConnector(BaseConnector):
             return self._process_empty_response(r, action_result)
 
         # everything else is actually an error at this point
-        message = "Can't process response from server. Status Code: {0} Data from server: {1}".format(
-            r.status_code,
-            self._handle_py_ver_compat_for_input_str(
-                r.text.replace("{", "{{").replace("}", "}}")
-                if r.text
-                else "Response error text not found"
-            ),
+        message = (
+            "Can't process response from server. Status Code: {0} Data from server: {1}".format(
+                r.status_code,
+                self._handle_py_ver_compat_for_input_str(
+                    r.text.replace("{", "{{").replace("}", "}}")
+                    if r.text
+                    else "Response error text not found"
+                ),
+            )
         )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(
-        self, endpoint, action_result, params=None, data=None, method="get"
-    ):
+    def _make_rest_call(self, endpoint, action_result, params=None, data=None, method="get"):
         """Function that makes the REST call to the app.
         :param endpoint: REST endpoint that needs to appended to the service address
         :param action_result: object of ActionResult class
@@ -339,9 +327,7 @@ class RisksenseConnector(BaseConnector):
             request_func = getattr(self._session, method)
         except AttributeError:
             return RetVal(
-                action_result.set_status(
-                    phantom.APP_ERROR, "Invalid method: {0}".format(method)
-                ),
+                action_result.set_status(phantom.APP_ERROR, "Invalid method: {0}".format(method)),
                 resp_json,
             )
 
@@ -552,9 +538,7 @@ class RisksenseConnector(BaseConnector):
                     )
                     return None
         except Exception:
-            action_result.set_status(
-                phantom.APP_ERROR, "Could not load JSON from value parameter"
-            )
+            action_result.set_status(phantom.APP_ERROR, "Could not load JSON from value parameter")
             return None
 
         return parameter_list
@@ -571,23 +555,15 @@ class RisksenseConnector(BaseConnector):
         status = param.get("status")
 
         if status and status not in ["Closed", "Open"]:
-            action_result.set_status(
-                phantom.APP_ERROR, RISKSENSE_INVALID_STATUS_PARAM_MESSAGE
-            )
+            action_result.set_status(phantom.APP_ERROR, RISKSENSE_INVALID_STATUS_PARAM_MESSAGE)
             return None
 
-        fieldname = self.form_list(
-            self._handle_py_ver_compat_for_input_str(param.get("fieldname"))
-        )
-        operator = self.form_list(
-            self._handle_py_ver_compat_for_input_str(param.get("operator"))
-        )
+        fieldname = self.form_list(self._handle_py_ver_compat_for_input_str(param.get("fieldname")))
+        operator = self.form_list(self._handle_py_ver_compat_for_input_str(param.get("operator")))
         exclusivity = self.form_list(
             self._handle_py_ver_compat_for_input_str(param.get("exclusivity"))
         )
-        sort_by = self.form_list(
-            self._handle_py_ver_compat_for_input_str(param.get("sort_by"))
-        )
+        sort_by = self.form_list(self._handle_py_ver_compat_for_input_str(param.get("sort_by")))
         sort_direction = self.form_list(
             self._handle_py_ver_compat_for_input_str(param.get("sort_direction"))
         )
@@ -597,9 +573,7 @@ class RisksenseConnector(BaseConnector):
         )
 
         if None in exclusivity:
-            action_result.set_status(
-                phantom.APP_ERROR, RISKSENSE_INVALID_EXCLUSIVITY_PARAM_MESSAGE
-            )
+            action_result.set_status(phantom.APP_ERROR, RISKSENSE_INVALID_EXCLUSIVITY_PARAM_MESSAGE)
             return None
 
         value = self.load_list(param.get("value"), action_result)
@@ -635,9 +609,7 @@ class RisksenseConnector(BaseConnector):
             return None
 
         if filter_length:
-            filter_data = self.build_filter(
-                fieldname, operator, value, exclusivity, status
-            )
+            filter_data = self.build_filter(fieldname, operator, value, exclusivity, status)
             if filter_data:
                 data.update({"filters": filter_data})
         if sort_length:
@@ -735,9 +707,7 @@ class RisksenseConnector(BaseConnector):
             if client.get("name") == self._client_name:
                 return client.get("id")
         else:
-            action_result.set_status(
-                phantom.APP_ERROR, "The provided client does not exist"
-            )
+            action_result.set_status(phantom.APP_ERROR, "The provided client does not exist")
             return None
 
     def get_response_data(
@@ -774,9 +744,7 @@ class RisksenseConnector(BaseConnector):
         data["projection"] = projection
         data["page"] = RISKSENSE_DEFAULT_PAGE_INDEX
 
-        ret_val, items = self._make_rest_call(
-            endpoint, action_result, data=data, method="post"
-        )
+        ret_val, items = self._make_rest_call(endpoint, action_result, data=data, method="post")
 
         if phantom.is_fail(ret_val):
             return None
@@ -824,9 +792,7 @@ class RisksenseConnector(BaseConnector):
         :return: status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -882,9 +848,7 @@ class RisksenseConnector(BaseConnector):
         :return: status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -899,18 +863,14 @@ class RisksenseConnector(BaseConnector):
         if max_results is None:
             return action_result.get_status()
 
-        data = self.build_data(
-            param, action_result, projection=RISKSENSE_PROJECTION_BASIC
-        )
+        data = self.build_data(param, action_result, projection=RISKSENSE_PROJECTION_BASIC)
 
         if data is None:
             return action_result.get_status()
 
         # make rest call
         unique_findings, errors = self._paginator(
-            RISKSENSE_LIST_UNIQUE_HOST_FINDINGS_ENDPOINT.format(
-                client_id=self._client_id
-            ),
+            RISKSENSE_LIST_UNIQUE_HOST_FINDINGS_ENDPOINT.format(client_id=self._client_id),
             action_result,
             limit=max_results,
             data=data,
@@ -945,9 +905,7 @@ class RisksenseConnector(BaseConnector):
         :return: status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -1003,9 +961,7 @@ class RisksenseConnector(BaseConnector):
         :return: status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -1061,9 +1017,7 @@ class RisksenseConnector(BaseConnector):
         :return: status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -1075,9 +1029,7 @@ class RisksenseConnector(BaseConnector):
         data = dict()
 
         if host_id is not None:
-            host_id = self._validate_integers(
-                action_result, host_id, RISKSENSE_ACTION_HOST_ID_KEY
-            )
+            host_id = self._validate_integers(action_result, host_id, RISKSENSE_ACTION_HOST_ID_KEY)
             if host_id is None:
                 return action_result.get_status()
 
@@ -1137,9 +1089,7 @@ class RisksenseConnector(BaseConnector):
         :return: status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -1183,9 +1133,7 @@ class RisksenseConnector(BaseConnector):
         :return: status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -1229,9 +1177,7 @@ class RisksenseConnector(BaseConnector):
         :return: status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -1249,9 +1195,7 @@ class RisksenseConnector(BaseConnector):
         if host_finding_data is None:
             return action_result.get_status()
 
-        host_finding = host_finding_data.get("_embedded", {}).get("hostFindings", [{}])[
-            0
-        ]
+        host_finding = host_finding_data.get("_embedded", {}).get("hostFindings", [{}])[0]
         errors = host_finding_data.get("errors")
 
         if not host_finding and not errors:
@@ -1259,9 +1203,7 @@ class RisksenseConnector(BaseConnector):
                 phantom.APP_ERROR, "No host finding available for the given ID"
             )
 
-        vulnerability_list = host_finding.get("vulnerabilities", {}).get(
-            "vulnInfoList", []
-        )
+        vulnerability_list = host_finding.get("vulnerabilities", {}).get("vulnInfoList", [])
         vulnerability_with_v3_list = host_finding.get("vulnerabilitiesWithV3", [])
 
         if not vulnerability_list and not vulnerability_with_v3_list and not errors:
@@ -1289,9 +1231,7 @@ class RisksenseConnector(BaseConnector):
         :return: status(phantom.APP_SUCCESS/phantom.APP_ERROR)
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -1301,9 +1241,7 @@ class RisksenseConnector(BaseConnector):
 
         tag_name = self._handle_py_ver_compat_for_input_str(param["tag_name"])
         asset_type = self._handle_py_ver_compat_for_input_str(param["entity_type"])
-        asset_type = self._validate_path_segment(
-            action_result, asset_type, "entity type"
-        )
+        asset_type = self._validate_path_segment(action_result, asset_type, "entity type")
         if asset_type is None:
             return action_result.get_status()
         create_new_tag = param.get("create_new_tag", False)
@@ -1362,9 +1300,7 @@ class RisksenseConnector(BaseConnector):
             data["tagId"] = new_tag.get("id")
 
         else:
-            return action_result.set_status(
-                phantom.APP_ERROR, "No such tag is available"
-            )
+            return action_result.set_status(phantom.APP_ERROR, "No such tag is available")
 
         ret_val, response = self._make_rest_call(
             RISKSENSE_ASSOCIATE_TAG_ENDPOINT.format(
@@ -1384,9 +1320,7 @@ class RisksenseConnector(BaseConnector):
         summary = action_result.update_summary({})
         summary["tag_id"] = data["tagId"]
 
-        return action_result.set_status(
-            phantom.APP_SUCCESS, "Tag got associated successfully"
-        )
+        return action_result.set_status(phantom.APP_SUCCESS, "Tag got associated successfully")
 
     def search_asset_data(
         self,
@@ -1459,9 +1393,7 @@ class RisksenseConnector(BaseConnector):
         tag_name = self._handle_py_ver_compat_for_input_str(param["tag_name"])
         propagate_to_all_findings = param.get("propagate_to_all_findings", False)
         tag_type = self._handle_py_ver_compat_for_input_str(param.get("tag_type"))
-        tag_description = self._handle_py_ver_compat_for_input_str(
-            param.get("tag_description")
-        )
+        tag_description = self._handle_py_ver_compat_for_input_str(param.get("tag_description"))
         tag_colour = self._handle_py_ver_compat_for_input_str(param.get("tag_color"))
         tag_owner_id = param.get("tag_owner_id")
 
@@ -1518,9 +1450,7 @@ class RisksenseConnector(BaseConnector):
         :return: List of users
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -1568,9 +1498,7 @@ class RisksenseConnector(BaseConnector):
         :return: List of tags
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -1618,17 +1546,13 @@ class RisksenseConnector(BaseConnector):
         :return: List of filter attributes
         """
 
-        self.save_progress(
-            "In action handler for: {0}".format(self.get_action_identifier())
-        )
+        self.save_progress("In action handler for: {0}".format(self.get_action_identifier()))
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         asset_type = self._handle_py_ver_compat_for_input_str(param["asset_type"])
-        asset_type = self._validate_path_segment(
-            action_result, asset_type, "asset type"
-        )
+        asset_type = self._validate_path_segment(action_result, asset_type, "asset type")
         if asset_type is None:
             return action_result.get_status()
 
@@ -1714,12 +1638,10 @@ class RisksenseConnector(BaseConnector):
         # get the asset config
         self._config = self.get_config()
 
-        self._base_url = self._handle_py_ver_compat_for_input_str(
-            self._config["base_url"]
-        ).strip("/")
-        self._client_name = self._handle_py_ver_compat_for_input_str(
-            self._config["client_name"]
+        self._base_url = self._handle_py_ver_compat_for_input_str(self._config["base_url"]).strip(
+            "/"
         )
+        self._client_name = self._handle_py_ver_compat_for_input_str(self._config["client_name"])
         number_of_retries = self._validate_integers(
             self,
             self._config.get("number_of_retries", RISKSENSE_DEFAULT_NUM_RETRIES),
@@ -1738,9 +1660,7 @@ class RisksenseConnector(BaseConnector):
                     phantom.APP_ERROR, RISKSENSE_BACKOFF_FACTOR_VALIDATION_MESSAGE
                 )
         except Exception:
-            return self.set_status(
-                phantom.APP_ERROR, RISKSENSE_BACKOFF_FACTOR_VALIDATION_MESSAGE
-            )
+            return self.set_status(phantom.APP_ERROR, RISKSENSE_BACKOFF_FACTOR_VALIDATION_MESSAGE)
 
         # get the session object
         try:
