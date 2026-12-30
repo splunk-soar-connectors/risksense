@@ -29,7 +29,7 @@ from phantom.base_connector import BaseConnector
 from requests.adapters import HTTPAdapter
 from requests.packages.urllib3.util.retry import Retry
 
-from risksense_consts import *  # noqa: F403
+import risksense_consts as consts  # noqa: F403
 
 
 class RetVal(tuple):
@@ -149,21 +149,21 @@ class RisksenseConnector(BaseConnector):
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = RISKSENSE_UNKNOWN_ERROR_CODE_MESSAGE
+                    error_code = consts.RISKSENSE_UNKNOWN_ERROR_CODE_MESSAGE
                     error_msg = e.args[0]
             else:
-                error_code = RISKSENSE_UNKNOWN_ERROR_CODE_MESSAGE
-                error_msg = RISKSENSE_UNKNOWN_ERROR_MESSAGE
+                error_code = consts.RISKSENSE_UNKNOWN_ERROR_CODE_MESSAGE
+                error_msg = consts.RISKSENSE_UNKNOWN_ERROR_MESSAGE
         except Exception:
-            error_code = RISKSENSE_UNKNOWN_ERROR_CODE_MESSAGE
-            error_msg = RISKSENSE_UNKNOWN_ERROR_MESSAGE
+            error_code = consts.RISKSENSE_UNKNOWN_ERROR_CODE_MESSAGE
+            error_msg = consts.RISKSENSE_UNKNOWN_ERROR_MESSAGE
 
         try:
             error_msg = self._handle_py_ver_compat_for_input_str(error_msg)
         except TypeError:
-            error_msg = RISKSENSE_UNICODE_DAMMIT_TYPE_ERROR_MESSAGE
+            error_msg = consts.RISKSENSE_UNICODE_DAMMIT_TYPE_ERROR_MESSAGE
         except Exception:
-            error_msg = RISKSENSE_UNKNOWN_ERROR_MESSAGE
+            error_msg = consts.RISKSENSE_UNKNOWN_ERROR_MESSAGE
 
         return error_code, error_msg
 
@@ -392,18 +392,18 @@ class RisksenseConnector(BaseConnector):
         try:
             if not float(parameter).is_integer():
                 error_text = (
-                    RISKSENSE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(parameter=key)
+                    consts.RISKSENSE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(parameter=key)
                     if allow_zero
-                    else RISKSENSE_LIMIT_VALIDATION_MESSAGE.format(parameter=key)
+                    else consts.RISKSENSE_LIMIT_VALIDATION_MESSAGE.format(parameter=key)
                 )
                 action_result.set_status(phantom.APP_ERROR, error_text)
                 return None
             parameter = int(parameter)
         except Exception:
             error_text = (
-                RISKSENSE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(parameter=key)
+                consts.RISKSENSE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(parameter=key)
                 if allow_zero
-                else RISKSENSE_LIMIT_VALIDATION_MESSAGE.format(parameter=key)
+                else consts.RISKSENSE_LIMIT_VALIDATION_MESSAGE.format(parameter=key)
             )
             action_result.set_status(phantom.APP_ERROR, error_text)
             return None
@@ -411,13 +411,13 @@ class RisksenseConnector(BaseConnector):
         if not allow_zero and parameter <= 0:
             action_result.set_status(
                 phantom.APP_ERROR,
-                RISKSENSE_LIMIT_VALIDATION_MESSAGE.format(parameter=key),
+                consts.RISKSENSE_LIMIT_VALIDATION_MESSAGE.format(parameter=key),
             )
             return None
         elif allow_zero and parameter < 0:
             action_result.set_status(
                 phantom.APP_ERROR,
-                RISKSENSE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(parameter=key),
+                consts.RISKSENSE_LIMIT_VALIDATION_ALLOW_ZERO_MESSAGE.format(parameter=key),
             )
             return None
 
@@ -489,7 +489,7 @@ class RisksenseConnector(BaseConnector):
             if len(val) != obj_length:
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    RISKSENSE_LENGTH_VALIDATION_ERROR_MESSAGE.format(
+                    consts.RISKSENSE_LENGTH_VALIDATION_ERROR_MESSAGE.format(
                         ", ".join(list(kwargs.keys()))
                     ),
                 )
@@ -533,7 +533,7 @@ class RisksenseConnector(BaseConnector):
 
         return parameter_list
 
-    def build_data(self, param, action_result, projection=RISKSENSE_PROJECTION_DETAIL):
+    def build_data(self, param, action_result, projection=consts.RISKSENSE_PROJECTION_DETAIL):
         """This method is used to create the data dictionary which will be used in the list actions.
         :param param: parameters of an action
         :param action_result: Action result object
@@ -545,7 +545,9 @@ class RisksenseConnector(BaseConnector):
         status = param.get("status")
 
         if status and status not in ["Closed", "Open"]:
-            action_result.set_status(phantom.APP_ERROR, RISKSENSE_INVALID_STATUS_PARAM_MESSAGE)
+            action_result.set_status(
+                phantom.APP_ERROR, consts.RISKSENSE_INVALID_STATUS_PARAM_MESSAGE
+            )
             return None
 
         fieldname = self.form_list(self._handle_py_ver_compat_for_input_str(param.get("fieldname")))
@@ -559,11 +561,13 @@ class RisksenseConnector(BaseConnector):
         )
 
         exclusivity = list(
-            map(lambda a: RISKSENSE_EXCLUSIVITY_DICTIONARY.get(a.lower()), exclusivity)
+            map(lambda a: consts.RISKSENSE_EXCLUSIVITY_DICTIONARY.get(a.lower()), exclusivity)
         )
 
         if None in exclusivity:
-            action_result.set_status(phantom.APP_ERROR, RISKSENSE_INVALID_EXCLUSIVITY_PARAM_MESSAGE)
+            action_result.set_status(
+                phantom.APP_ERROR, consts.RISKSENSE_INVALID_EXCLUSIVITY_PARAM_MESSAGE
+            )
             return None
 
         value = self.load_list(param.get("value"), action_result)
@@ -573,8 +577,8 @@ class RisksenseConnector(BaseConnector):
         if self.get_action_identifier() != "tag_asset":
             page = self._validate_integers(
                 action_result,
-                param.get("page", RISKSENSE_DEFAULT_PAGE_INDEX),
-                RISKSENSE_ACTION_PAGE_KEY,
+                param.get("page", consts.RISKSENSE_DEFAULT_PAGE_INDEX),
+                consts.RISKSENSE_ACTION_PAGE_KEY,
                 allow_zero=True,
             )
             if page is None:
@@ -634,9 +638,9 @@ class RisksenseConnector(BaseConnector):
         temp_point = dict()
         errors = list()
         page_size = (
-            min(limit, RISKSENSE_DEFAULT_MAX_RESULTS)
+            min(limit, consts.RISKSENSE_DEFAULT_MAX_RESULTS)
             if limit and data.get("page", 0) == 0
-            else RISKSENSE_DEFAULT_MAX_RESULTS
+            else consts.RISKSENSE_DEFAULT_MAX_RESULTS
         )
 
         temp_point["size"] = page_size
@@ -684,7 +688,7 @@ class RisksenseConnector(BaseConnector):
         """
 
         clients, _ = self._paginator(
-            RISKSENSE_LIST_CLIENTS_ENDPOINT, action_result, data_subject="clients"
+            consts.RISKSENSE_LIST_CLIENTS_ENDPOINT, action_result, data_subject="clients"
         )
         if clients is None:
             return None
@@ -705,7 +709,7 @@ class RisksenseConnector(BaseConnector):
         endpoint,
         field,
         value,
-        projection=RISKSENSE_PROJECTION_DETAIL,
+        projection=consts.RISKSENSE_PROJECTION_DETAIL,
         key=None,
     ):
         """Makes a REST call and fetches the response.
@@ -729,9 +733,9 @@ class RisksenseConnector(BaseConnector):
             fieldname=[field], operator=["EXACT"], value=[value], exclusivity=[False]
         )
         data["filters"] = filter_data
-        data["size"] = RISKSENSE_DEFAULT_MAX_RESULTS
+        data["size"] = consts.RISKSENSE_DEFAULT_MAX_RESULTS
         data["projection"] = projection
-        data["page"] = RISKSENSE_DEFAULT_PAGE_INDEX
+        data["page"] = consts.RISKSENSE_DEFAULT_PAGE_INDEX
 
         ret_val, items = self._make_rest_call(endpoint, action_result, data=data, method="post")
 
@@ -762,7 +766,7 @@ class RisksenseConnector(BaseConnector):
         self.save_progress("Connecting to endpoint")
         # make rest call
         ret_val, _ = self._make_rest_call(
-            RISKSENSE_GET_CLIENT_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_GET_CLIENT_ENDPOINT.format(client_id=self._client_id),
             action_result,
         )
 
@@ -790,8 +794,8 @@ class RisksenseConnector(BaseConnector):
 
         max_results = self._validate_integers(
             action_result,
-            param.get("max_results", RISKSENSE_DEFAULT_MAX_RESULTS),
-            RISKSENSE_ACTION_LIMIT_KEY,
+            param.get("max_results", consts.RISKSENSE_DEFAULT_MAX_RESULTS),
+            consts.RISKSENSE_ACTION_LIMIT_KEY,
         )
         if max_results is None:
             return action_result.get_status()
@@ -803,7 +807,7 @@ class RisksenseConnector(BaseConnector):
 
         # make rest call
         host_findings, errors = self._paginator(
-            RISKSENSE_LIST_HOST_FINDINGS_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_LIST_HOST_FINDINGS_ENDPOINT.format(client_id=self._client_id),
             action_result,
             limit=max_results,
             data=data,
@@ -846,20 +850,20 @@ class RisksenseConnector(BaseConnector):
 
         max_results = self._validate_integers(
             action_result,
-            param.get("max_results", RISKSENSE_DEFAULT_MAX_RESULTS),
-            RISKSENSE_ACTION_LIMIT_KEY,
+            param.get("max_results", consts.RISKSENSE_DEFAULT_MAX_RESULTS),
+            consts.RISKSENSE_ACTION_LIMIT_KEY,
         )
         if max_results is None:
             return action_result.get_status()
 
-        data = self.build_data(param, action_result, projection=RISKSENSE_PROJECTION_BASIC)
+        data = self.build_data(param, action_result, projection=consts.RISKSENSE_PROJECTION_BASIC)
 
         if data is None:
             return action_result.get_status()
 
         # make rest call
         unique_findings, errors = self._paginator(
-            RISKSENSE_LIST_UNIQUE_HOST_FINDINGS_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_LIST_UNIQUE_HOST_FINDINGS_ENDPOINT.format(client_id=self._client_id),
             action_result,
             limit=max_results,
             data=data,
@@ -903,8 +907,8 @@ class RisksenseConnector(BaseConnector):
 
         max_results = self._validate_integers(
             action_result,
-            param.get("max_results", RISKSENSE_DEFAULT_MAX_RESULTS),
-            RISKSENSE_ACTION_LIMIT_KEY,
+            param.get("max_results", consts.RISKSENSE_DEFAULT_MAX_RESULTS),
+            consts.RISKSENSE_ACTION_LIMIT_KEY,
         )
         if max_results is None:
             return action_result.get_status()
@@ -916,7 +920,7 @@ class RisksenseConnector(BaseConnector):
 
         # make rest call
         applications, errors = self._paginator(
-            RISKSENSE_LIST_APPS_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_LIST_APPS_ENDPOINT.format(client_id=self._client_id),
             action_result,
             limit=max_results,
             data=data,
@@ -959,8 +963,8 @@ class RisksenseConnector(BaseConnector):
 
         max_results = self._validate_integers(
             action_result,
-            param.get("max_results", RISKSENSE_DEFAULT_MAX_RESULTS),
-            RISKSENSE_ACTION_LIMIT_KEY,
+            param.get("max_results", consts.RISKSENSE_DEFAULT_MAX_RESULTS),
+            consts.RISKSENSE_ACTION_LIMIT_KEY,
         )
         if max_results is None:
             return action_result.get_status()
@@ -972,7 +976,7 @@ class RisksenseConnector(BaseConnector):
 
         # make rest call
         hosts, errors = self._paginator(
-            RISKSENSE_LIST_HOSTS_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_LIST_HOSTS_ENDPOINT.format(client_id=self._client_id),
             action_result,
             limit=max_results,
             data=data,
@@ -1018,7 +1022,9 @@ class RisksenseConnector(BaseConnector):
         data = dict()
 
         if host_id is not None:
-            host_id = self._validate_integers(action_result, host_id, RISKSENSE_ACTION_HOST_ID_KEY)
+            host_id = self._validate_integers(
+                action_result, host_id, consts.RISKSENSE_ACTION_HOST_ID_KEY
+            )
             if host_id is None:
                 return action_result.get_status()
 
@@ -1039,13 +1045,13 @@ class RisksenseConnector(BaseConnector):
 
         else:
             return action_result.set_status(
-                phantom.APP_ERROR, RISKSENSE_INSUFFICIENT_PARAM_GET_HOSTS_MESSAGE
+                phantom.APP_ERROR, consts.RISKSENSE_INSUFFICIENT_PARAM_GET_HOSTS_MESSAGE
             )
 
         data["filters"] = data_host
-        data["projection"] = RISKSENSE_PROJECTION_DETAIL
+        data["projection"] = consts.RISKSENSE_PROJECTION_DETAIL
         hosts, errors = self._paginator(
-            RISKSENSE_LIST_HOSTS_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_LIST_HOSTS_ENDPOINT.format(client_id=self._client_id),
             action_result,
             data=data,
             data_subject="hosts",
@@ -1087,10 +1093,10 @@ class RisksenseConnector(BaseConnector):
 
         host_finding_data = self.get_response_data(
             action_result,
-            RISKSENSE_LIST_HOST_FINDINGS_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_LIST_HOST_FINDINGS_ENDPOINT.format(client_id=self._client_id),
             field="id",
             value=param["host_finding_id"],
-            key=RISKSENSE_ACTION_HOST_FINDING_ID_KEY,
+            key=consts.RISKSENSE_ACTION_HOST_FINDING_ID_KEY,
         )
 
         if host_finding_data is None:
@@ -1131,10 +1137,10 @@ class RisksenseConnector(BaseConnector):
 
         application_data = self.get_response_data(
             action_result,
-            RISKSENSE_LIST_APPS_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_LIST_APPS_ENDPOINT.format(client_id=self._client_id),
             field="id",
             value=param["app_id"],
-            key=RISKSENSE_ACTION_APP_ID_KEY,
+            key=consts.RISKSENSE_ACTION_APP_ID_KEY,
         )
 
         if application_data is None:
@@ -1175,10 +1181,10 @@ class RisksenseConnector(BaseConnector):
 
         host_finding_data = self.get_response_data(
             action_result,
-            RISKSENSE_LIST_HOST_FINDINGS_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_LIST_HOST_FINDINGS_ENDPOINT.format(client_id=self._client_id),
             field="id",
             value=param["host_finding_id"],
-            key=RISKSENSE_ACTION_HOST_FINDING_ID_KEY,
+            key=consts.RISKSENSE_ACTION_HOST_FINDING_ID_KEY,
         )
 
         if host_finding_data is None:
@@ -1252,9 +1258,9 @@ class RisksenseConnector(BaseConnector):
         )
 
         tag_data["filters"] = tag_filter
-        tag_data["projection"] = RISKSENSE_PROJECTION_BASIC
+        tag_data["projection"] = consts.RISKSENSE_PROJECTION_BASIC
         tags, errors = self._paginator(
-            RISKSENSE_LIST_TAGS_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_LIST_TAGS_ENDPOINT.format(client_id=self._client_id),
             action_result,
             data=tag_data,
             data_subject="tags",
@@ -1292,7 +1298,7 @@ class RisksenseConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, "No such tag is available")
 
         ret_val, response = self._make_rest_call(
-            RISKSENSE_ASSOCIATE_TAG_ENDPOINT.format(
+            consts.RISKSENSE_ASSOCIATE_TAG_ENDPOINT.format(
                 client_id=self._client_id, asset_type=asset_type
             ),
             action_result,
@@ -1316,7 +1322,7 @@ class RisksenseConnector(BaseConnector):
         action_result,
         asset_type,
         filter_data,
-        projection=RISKSENSE_PROJECTION_BASIC,
+        projection=consts.RISKSENSE_PROJECTION_BASIC,
     ):
         """Fetches and returns a list of filtered data of the asset type provided.
         :param action_result: object of Action Result
@@ -1329,7 +1335,7 @@ class RisksenseConnector(BaseConnector):
 
         filter_data["projection"] = projection
 
-        endpoint = RISKSENSE_SEARCH_ASSET_DATA_ENDPOINT.format(
+        endpoint = consts.RISKSENSE_SEARCH_ASSET_DATA_ENDPOINT.format(
             client_id=self._client_id, asset_type=asset_type
         )
         data_subject = f"{asset_type}s"
@@ -1388,14 +1394,14 @@ class RisksenseConnector(BaseConnector):
 
         if not (tag_owner_id and tag_type and tag_colour and tag_description):
             action_result.set_status(
-                phantom.APP_ERROR, RISKSENSE_INSUFFICIENT_PARAM_CREATE_TAG_MESSAGE
+                phantom.APP_ERROR, consts.RISKSENSE_INSUFFICIENT_PARAM_CREATE_TAG_MESSAGE
             )
             return None
 
         tag_owner_id = self._validate_integers(
             action_result,
             tag_owner_id,
-            RISKSENSE_ACTION_TAG_OWNER_ID_KEY,
+            consts.RISKSENSE_ACTION_TAG_OWNER_ID_KEY,
             allow_zero=True,
         )
         if tag_owner_id is None:
@@ -1420,7 +1426,7 @@ class RisksenseConnector(BaseConnector):
         create_data["fields"] = fields
 
         ret_val, response = self._make_rest_call(
-            RISKSENSE_CREATE_TAG_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_CREATE_TAG_ENDPOINT.format(client_id=self._client_id),
             action_result,
             data=create_data,
             method="post",
@@ -1447,8 +1453,8 @@ class RisksenseConnector(BaseConnector):
         response = dict()
         max_results = self._validate_integers(
             action_result,
-            param.get("max_results", RISKSENSE_DEFAULT_MAX_RESULTS),
-            RISKSENSE_ACTION_LIMIT_KEY,
+            param.get("max_results", consts.RISKSENSE_DEFAULT_MAX_RESULTS),
+            consts.RISKSENSE_ACTION_LIMIT_KEY,
         )
 
         if max_results is None:
@@ -1456,7 +1462,7 @@ class RisksenseConnector(BaseConnector):
 
         # make rest call
         users, errors = self._paginator(
-            RISKSENSE_LIST_USERS_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_LIST_USERS_ENDPOINT.format(client_id=self._client_id),
             action_result,
             limit=max_results,
             data_subject="users",
@@ -1495,8 +1501,8 @@ class RisksenseConnector(BaseConnector):
         response = dict()
         max_results = self._validate_integers(
             action_result,
-            param.get("max_results", RISKSENSE_DEFAULT_MAX_RESULTS),
-            RISKSENSE_ACTION_LIMIT_KEY,
+            param.get("max_results", consts.RISKSENSE_DEFAULT_MAX_RESULTS),
+            consts.RISKSENSE_ACTION_LIMIT_KEY,
         )
 
         if max_results is None:
@@ -1504,7 +1510,7 @@ class RisksenseConnector(BaseConnector):
 
         # make rest call
         tags, errors = self._paginator(
-            RISKSENSE_LIST_TAGS_ENDPOINT.format(client_id=self._client_id),
+            consts.RISKSENSE_LIST_TAGS_ENDPOINT.format(client_id=self._client_id),
             action_result,
             limit=max_results,
             data_subject="tags",
@@ -1547,7 +1553,7 @@ class RisksenseConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            RISKSENSE_LIST_FILTER_ATTRIBUTES_ENDPOINT.format(
+            consts.RISKSENSE_LIST_FILTER_ATTRIBUTES_ENDPOINT.format(
                 client_id=self._client_id, asset_type=asset_type
             ),
             action_result,
@@ -1633,8 +1639,8 @@ class RisksenseConnector(BaseConnector):
         self._client_name = self._handle_py_ver_compat_for_input_str(self._config["client_name"])
         number_of_retries = self._validate_integers(
             self,
-            self._config.get("number_of_retries", RISKSENSE_DEFAULT_NUM_RETRIES),
-            RISKSENSE_CONFIG_NUM_RETRIES_KEY,
+            self._config.get("number_of_retries", consts.RISKSENSE_DEFAULT_NUM_RETRIES),
+            consts.RISKSENSE_CONFIG_NUM_RETRIES_KEY,
         )
 
         if number_of_retries is None:
@@ -1642,14 +1648,16 @@ class RisksenseConnector(BaseConnector):
 
         try:
             backoff_factor = float(
-                self._config.get("backoff_factor", RISKSENSE_DEFAULT_BACKOFF_FACTOR)
+                self._config.get("backoff_factor", consts.RISKSENSE_DEFAULT_BACKOFF_FACTOR)
             )
             if backoff_factor <= 0.0:
                 return self.set_status(
-                    phantom.APP_ERROR, RISKSENSE_BACKOFF_FACTOR_VALIDATION_MESSAGE
+                    phantom.APP_ERROR, consts.RISKSENSE_BACKOFF_FACTOR_VALIDATION_MESSAGE
                 )
         except Exception:
-            return self.set_status(phantom.APP_ERROR, RISKSENSE_BACKOFF_FACTOR_VALIDATION_MESSAGE)
+            return self.set_status(
+                phantom.APP_ERROR, consts.RISKSENSE_BACKOFF_FACTOR_VALIDATION_MESSAGE
+            )
 
         # get the session object
         try:
