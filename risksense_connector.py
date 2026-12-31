@@ -288,15 +288,13 @@ class RisksenseConnector(BaseConnector):
             return self._process_empty_response(r, action_result)
 
         # everything else is actually an error at this point
-        message = (
-            "Can't process response from server. Status Code: {0} Data from server: {1}".format(
-                r.status_code,
-                self._handle_py_ver_compat_for_input_str(
-                    r.text.replace("{", "{{").replace("}", "}}")
-                    if r.text
-                    else "Response error text not found"
-                ),
-            )
+        message = "Can't process response from server. Status Code: {} Data from server: {}".format(
+            r.status_code,
+            self._handle_py_ver_compat_for_input_str(
+                r.text.replace("{", "{{").replace("}", "}}")
+                if r.text
+                else "Response error text not found"
+            ),
         )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
