@@ -10,12 +10,12 @@
     "product_version_regex": ".*",
     "publisher": "RiskSense",
     "license": "Copyright (c) RiskSense, 2020-2026",
-    "app_version": "1.0.1",
+    "app_version": "1.1.0",
     "latest_tested_version": [
         "RiskSense Platform Version: 2020-05-07-0259.2d2e0b3c (v8.17.00 April 28th, 2020)",
         "RiskSense Frontend Version: 19.07.00"
     ],
-    "utctime_updated": "2026-07-20T17:52:06.992271Z",
+    "utctime_updated": "2026-12-31T23:31:35.682008Z",
     "package_name": "phantom_risksense",
     "main_module": "risksense_connector.py",
     "python_version": "3.9, 3.13",
