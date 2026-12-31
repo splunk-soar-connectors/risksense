@@ -18,8 +18,11 @@
     "utctime_updated": "2026-07-20T17:52:06.992271Z",
     "package_name": "phantom_risksense",
     "main_module": "risksense_connector.py",
-    "python_version": "3",
-    "min_phantom_version": "4.8.24304",
+    "python_version": "3.9, 3.13",
+    "pip313_dependencies": {
+        "wheel": []
+    },
+    "min_phantom_version": "7.0.0",
     "app_wizard_version": "1.0.0",
     "configuration": {
         "base_url": {

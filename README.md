@@ -4,7 +4,7 @@ Publisher: RiskSense <br>
 Connector Version: 1.0.1 <br>
 Product Vendor: RiskSense <br>
 Product Name: RiskSense Platform <br>
-Minimum Product Version: 4.8.24304
+Minimum Product Version: 7.0.0
 
 This app integrates with the RiskSense platform to perform investigative and generic actions to detect and monitor vulnerabilities across the entire attack surface, hosts and applications, using RiskSense's inherent intelligence-driven risk analytics to manage and control an organization's cyber risk
 
