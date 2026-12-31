@@ -14,7 +14,6 @@
 #
 # --
 
-# ruff: noqa: F405
 
 # Phantom App imports
 import json
@@ -29,7 +28,7 @@ from phantom.base_connector import BaseConnector
 from requests.adapters import HTTPAdapter
 from requests.packages.urllib3.util.retry import Retry
 
-import risksense_consts as consts  # noqa: F403
+import risksense_consts as consts
 
 
 class RetVal(tuple):
