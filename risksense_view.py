@@ -1,5 +1,5 @@
 # --
-# File: risksense_view.py
+# This source file is risksense_view.py.
 #
 # Copyright (c) RiskSense, 2020-2026
 #

@@ -1,5 +1,5 @@
 # --
-# File: risksense_connector.py
+# This source file is risksense_connector.py.
 #
 # Copyright (c) RiskSense, 2020-2026
 #

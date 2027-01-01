@@ -1,5 +1,5 @@
 # --
-# File: risksense_consts.py
+# This source file is risksense_consts.py.
 #
 # Copyright (c) RiskSense, 2020-2026
 #

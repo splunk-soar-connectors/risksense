@@ -1,5 +1,5 @@
 # --
-# File: __init_.py
+# This source file is __init_.py.
 #
 # Copyright (c) RiskSense, 2020-2026
 #
